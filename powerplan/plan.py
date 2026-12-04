@@ -303,6 +303,9 @@ class Plan:
 
     def split_graph(self, graph: nx.DiGraph, node: Distro) -> None:
         for upstream, data in node.inputs():
+            # node.inputs() yields the original plan's edge data: copy it so splitting
+            # the grids doesn't change cable lengths in the plan itself.
+            data = dict(data)
             source = upstream.source()
             logical_source = LogicalSource(
                 f"Grid {source.name}",
@@ -318,6 +321,7 @@ class Plan:
                 node.load(),
                 data["current"],
                 data["phases"],
+                node.z_s(upstream),
             )
 
             logical_source.plan = self

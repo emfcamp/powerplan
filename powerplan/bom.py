@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, TextIO
 
 from jinja2 import Environment, PackageLoader, select_autoescape
 
-from .data import Distro, Generator
+from .data import AMF, Distro, Generator
 
 if TYPE_CHECKING:
     from .plan import Plan
@@ -31,10 +31,11 @@ def generate_bom(plan: Plan):
         try:
             if node_type is Generator:
                 spec = plan.spec.generator[node_model]
-            elif node_type is Distro:
+            elif node_type in (Distro, AMF):
+                # EquipmentSpec stores both distros and AMF panels in spec.distro
                 spec = plan.spec.distro[node_model]
             else:
-                raise ValueError(f"Unknown node type: {type(node)}")
+                raise ValueError(f"Unknown node type: {node_type.__name__}")
 
             node_data.append(
                 {

@@ -341,12 +341,17 @@ class LogicalSink(PowerNode):
     This sink replicates the load from the downstream grid.
     """
 
-    def __init__(self, name, load, current, phases):
+    def __init__(self, name, load, current, phases, z_s=None):
         self.name = name
         self.id = None
         self.type = "Link"
         self._load = load
+        self._z_s = z_s
         self.spec = {"inputs": [{"current": current, "phases": phases}], "outputs": []}
 
     def get_spec(self):
         return self.spec
+
+    def z_s(self):
+        """Earth fault loop impedance at the downstream node's input, via this grid."""
+        return self._z_s
